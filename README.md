@@ -15,6 +15,14 @@ SignSense is a local-first traffic-sign detection project built for reproducible
 
 ## Quick start
 
+### Train in Google Colab
+
+Open [the Colab training notebook](https://colab.research.google.com/github/ArrowAk07/Traffic-sign-board-predictions/blob/main/colab-training.ipynb), select a GPU runtime if available, and follow its cells to upload the original ZIP, train for five epochs, evaluate on the test split, and download the results. Colab availability and session limits vary. The dataset ZIP is about 333 MB; uploads and downloads use your internet connection. Five epochs is a trial, and model quality must be evaluated.
+
+After downloading the results, extract `traffic-sign/weights/best.pt` into `runs/traffic-sign/weights/best.pt` in this project to use the dashboard's default path.
+
+### Train locally
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
