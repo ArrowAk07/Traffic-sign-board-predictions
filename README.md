@@ -37,6 +37,10 @@ streamlit run app.py
 
 The supplied archive contains a Roboflow-style YOLO dataset in `2.Real time signs/Data more in real time/`. Extract it locally and edit its `data.yaml` paths to `train/images`, `valid/images`, and `test/images` before using it. This dataset has 15 traffic-light and sign classes, which differ from the classes described elsewhere in the source archive. Keep the extracted dataset outside Git.
 
+## Deploy to Render
+
+This repository includes a Dockerfile and Render Blueprint. In the Render dashboard, create a Blueprint from this repository and deploy the `signsense` web service. Alternatively, create a Docker web service from the repository; Render builds the Dockerfile and supplies the `PORT` environment variable. The included model is loaded by default. A free instance may be slow or run out of memory when loading PyTorch; the deployment has not yet been benchmarked on Render. Free services also spin down when idle. Uploaded images are processed on the server and temporary files are removed after inference.
+
 ## Project layout
 
 ```text

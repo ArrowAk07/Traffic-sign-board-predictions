@@ -12,7 +12,7 @@ from signsense.inference import predict_image
 
 st.set_page_config(page_title="SignSense", page_icon="🚦", layout="wide")
 st.title("🚦 SignSense")
-st.caption("Local traffic-sign review. Images are processed by the model on this machine.")
+st.caption("Upload an image to review the traffic signs detected by the model.")
 
 with st.sidebar:
     st.header("Model settings")
