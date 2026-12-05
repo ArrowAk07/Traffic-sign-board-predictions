@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Model and generated outputs
+*.pt
+*.onnx
+*.engine
+runs/
+outputs/
+reports/
+
+# Large local datasets and media
+data/
+datasets/
+*.mp4
+*.avi
+*.mov
+
+# Secrets
+.env
