@@ -2,6 +2,8 @@
 
 SignSense is a local-first traffic-sign detection project built for reproducible training, image/video inference, and a simple review dashboard. It avoids hosted prediction APIs: models run on your machine and your data stays under your control.
 
+The repository includes a five-epoch trial model at models/best.pt. It detects the 15 classes in the supplied YOLO dataset (traffic lights and speed limits); it was not trained to recognize direction signs and can misclassify them. The training run recorded 0.8715 mAP50 on its validation split; this is not a test-set score and does not guarantee real-world performance.
+
 > **Scope.** This is an assistive computer-vision prototype, not a safety-certified driver-assistance system. Do not use it to operate a vehicle.
 
 ## What makes this project useful
@@ -19,7 +21,7 @@ SignSense is a local-first traffic-sign detection project built for reproducible
 
 Open [the Colab training notebook](https://colab.research.google.com/github/ArrowAk07/Traffic-sign-board-predictions/blob/main/colab-training.ipynb), select a GPU runtime if available, and follow its cells to upload the original ZIP, train for five epochs, evaluate on the test split, and download the results. Colab availability and session limits vary. The dataset ZIP is about 333 MB; uploads and downloads use your internet connection. Five epochs is a trial, and model quality must be evaluated.
 
-After downloading the results, extract `traffic-sign/weights/best.pt` into `runs/traffic-sign/weights/best.pt` in this project to use the dashboard's default path.
+After downloading new results, extract the best.pt file into models/best.pt to replace the included trial model for the dashboard.
 
 ### Train locally
 
@@ -29,11 +31,11 @@ python -m venv .venv
 pip install -e .[dev]
 signsense validate --data C:\path\to\data.yaml
 signsense train --data C:\path\to\data.yaml --epochs 60
-signsense predict --weights runs\traffic-sign\weights\best.pt --source sample.jpg
+signsense predict --weights models\best.pt --source sample.jpg
 streamlit run app.py
 ```
 
-The supplied archive contains a Roboflow-style YOLO dataset in `2.Real time signs/Data more in real time/`. Extract it locally and edit its `data.yaml` paths to `train/images`, `valid/images`, and `test/images` before using it. This dataset has 15 traffic-light and sign classes, which differ from the classes described elsewhere in the source archive. Do not commit the extracted dataset or model weights.
+The supplied archive contains a Roboflow-style YOLO dataset in `2.Real time signs/Data more in real time/`. Extract it locally and edit its `data.yaml` paths to `train/images`, `valid/images`, and `test/images` before using it. This dataset has 15 traffic-light and sign classes, which differ from the classes described elsewhere in the source archive. Keep the extracted dataset outside Git.
 
 ## Project layout
 
@@ -74,11 +76,11 @@ dataset/
 
 ## Reproducibility
 
-Training uses a documented seed (default `42`) and writes Ultralytics metrics/weights to a run under `runs/`. Record the exact dataset revision and hardware in your project report, since detection metrics depend on both. No model or benchmark results are supplied; train and evaluate the model before drawing conclusions about accuracy.
+Training uses a seed of 42 and writes metrics and weights to a run under runs/. Record the exact dataset revision and hardware in your project report. Evaluate new models on held-out data before drawing conclusions about accuracy.
 
 ## Credits and data
 
-This application is newly structured around local Ultralytics inference. The supplied YOLO dataset identifies itself as [Self Driving Cars version 6](https://universe.roboflow.com/selfdriving-car-qtywx/self-driving-cars-lfjou/dataset/6), CC BY 4.0; retain its attribution files and comply with its licence. The archive and trained weights are intentionally ignored by Git because they are large binary artifacts. Ultralytics is separately licensed; check its terms before distribution.
+This application is newly structured around local Ultralytics inference. The supplied YOLO dataset identifies itself as [Self Driving Cars version 6](https://universe.roboflow.com/selfdriving-car-qtywx/self-driving-cars-lfjou/dataset/6), CC BY 4.0; retain its attribution files and comply with its licence. The archive and other generated weights are ignored by Git. Ultralytics is separately licensed; check its terms before distribution.
 
 ## License
 

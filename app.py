@@ -16,7 +16,7 @@ st.caption("Local traffic-sign review. Images are processed by the model on this
 
 with st.sidebar:
     st.header("Model settings")
-    weights = st.text_input("Weights path", value="runs/traffic-sign/weights/best.pt")
+    weights = st.text_input("Weights path", value="models/best.pt")
     confidence = st.slider("Minimum confidence", 0.05, 0.95, 0.40, 0.05)
     st.info("For best results, use weights trained on your traffic-sign dataset.")
 

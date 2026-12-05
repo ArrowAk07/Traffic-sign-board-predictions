@@ -15,6 +15,7 @@ Thumbs.db
 
 # Model and generated outputs
 *.pt
+!models/best.pt
 *.onnx
 *.engine
 runs/
