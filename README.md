@@ -1,93 +1,200 @@
-# SignSense: Traffic Sign Intelligence
+# 🚦 SignSense — Traffic Sign Detection
 
-SignSense is a local-first traffic-sign detection project built for reproducible training, image/video inference, and a simple review dashboard. It avoids hosted prediction APIs: models run on your machine and your data stays under your control.
+SignSense is a computer-vision project that detects selected traffic signs and traffic lights in an uploaded image. It combines a YOLO object-detection model with a Streamlit interface, a command-line tool, and a reproducible training workflow.
 
-The repository includes a five-epoch trial model at models/best.pt. It detects the 15 classes in the supplied YOLO dataset (traffic lights and speed limits); it was not trained to recognize direction signs and can misclassify them. The training run recorded 0.8715 mAP50 on its validation split; this is not a test-set score and does not guarantee real-world performance.
+**[Try the live application →](https://signsense-gw0j.onrender.com/)**
 
-> **Scope.** This is an assistive computer-vision prototype, not a safety-certified driver-assistance system. Do not use it to operate a vehicle.
+> **Project scope:** SignSense is an educational image-review prototype. It can miss signs and produce incorrect labels, including confident ones. It is not a driver-assistance or safety system and must not be used to make driving decisions.
 
-## What makes this project useful
+## What the project does
 
-- Train an Ultralytics YOLO detector using a standard YOLO dataset.
-- Validate labels and surface missing image/label pairs before training.
-- Run inference on an image.
-- Produce annotated media and a JSON detection report.
-- Translate detections into conservative driver-facing cues (for example, `SLOW DOWN` for a speed limit sign).
-- Use the Streamlit dashboard to review an image without writing code.
+Upload a road image and the model draws a bounding box around each detection, labels it, and shows a confidence score. You can adjust the minimum confidence, download the annotated image, and download a JSON report. The project also provides tools to check a YOLO-format dataset, train a model, and run image inference from the command line.
 
-The dashboard illustrates some categories included in training: circular speed-limit signs (10–120 in steps of 10), STOP signs, and red or green traffic lights. Users can upload other road images, but signs outside the model's trained classes may be missed or mislabeled. Clear, visible signs are a useful starting point; predictions are not guaranteed. Images uploaded to the hosted app are processed on the server.
+The model runs on the machine hosting the app rather than sending images to a hosted prediction API. When using the live website, that machine is the Render server; when running locally, it is your computer. Uploaded images are saved temporarily on the app server during analysis and removed afterward.
 
-## Quick start
+### Why this is useful
 
-### Train in Google Colab
+- **A complete ML workflow:** dataset checks, training, inference, and a usable interface in one project.
+- **Visual explanations:** boxes, labels, and confidence scores make individual predictions easy to inspect.
+- **Reproducible experiments:** training settings, dataset structure, and model outputs are documented.
+- **Easy to demonstrate:** the deployed app and included trial weights let visitors try inference without training a model first.
+- **Room to investigate model behavior:** the confidence slider and downloadable reports help compare predictions across images.
 
-Open [the Colab training notebook](https://colab.research.google.com/github/ArrowAk07/Traffic-sign-board-predictions/blob/main/colab-training.ipynb), select a GPU runtime if available, and follow its cells to upload the original ZIP, train for five epochs, evaluate on the test split, and download the results. Colab availability and session limits vary. The dataset ZIP is about 333 MB; uploads and downloads use your internet connection. Five epochs is a trial, and model quality must be evaluated.
+## Live demo
 
-After downloading new results, extract the best.pt file into models/best.pt to replace the included trial model for the dashboard.
+Open **[signsense-gw0j.onrender.com](https://signsense-gw0j.onrender.com/)**, select an image, and click **Analyze image**. The first request after inactivity may take longer while the free Render service wakes up.
 
-### Train locally
+### Example images to try
+
+The model was trained on **15 classes**:
+
+| Category | Trained labels | Example input |
+| --- | --- | --- |
+| Speed limits | 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110 and 120 | A clear, front-facing circular **30** or **50** speed-limit sign |
+| Stop sign | STOP | A red octagonal STOP sign visible in a road scene |
+| Traffic lights | Red light, green light | A photograph where a red or green signal is clearly visible |
+
+For a useful first test, choose an image where the sign is reasonably large, in focus, unobstructed and not heavily affected by glare or blur. The dashboard accepts **JPG, JPEG, PNG and WebP** images.
+
+Other images can be uploaded, but the model has no trained class for every possible road sign. In particular, it has not been trained to identify direction arrows, most warning signs, or a **35 mph** sign. It may miss them or give them a different label. The speed-limit labels come from the source dataset; verify units and local context yourself. A confidence score is a model score, not a guarantee of correctness.
+
+## How it works
+
+```text
+Image upload → YOLO detector → bounding boxes and labels
+                                      ↓
+                         annotated image + JSON report
+```
+
+1. Streamlit receives an image and a confidence threshold.
+2. The application loads the included YOLO weights and runs image inference.
+3. Predictions contain a class label, confidence, and bounding-box coordinates.
+4. The dashboard displays the annotated image and makes the result available to download.
+
+Inference currently supports **still images only**. Video, live camera input, and real-time alerts are not implemented.
+
+## Model and results
+
+| Item | Current implementation |
+| --- | --- |
+| Model | Ultralytics YOLO11n, fine-tuned from pretrained weights |
+| Included checkpoint | `models/best.pt` |
+| Training | Five-epoch trial using the dataset described below |
+| Input size | 640 pixels during training |
+| Validation mAP@0.50 | **0.8715** on the recorded validation run |
+
+The value above is a **validation result on this particular dataset**, not a test-set result or a guarantee of performance on new roads. The source includes varied image types; results may differ with location, lighting, sign design, distance and camera quality. Classes outside the 15 labels cannot be reliably recognized as their true type. A stronger independent test set and per-class error analysis are needed before comparing this model with others.
+
+## Run locally
+
+### Requirements
+
+- Python **3.10 or newer**. The Docker setup uses Python 3.11.
+- Git and enough disk space for Python, PyTorch and the project dependencies.
+- An internet connection for the initial dependency installation.
+
+### Setup on Windows
 
 ```powershell
+git clone https://github.com/ArrowAk07/Traffic-sign-board-predictions.git
+cd Traffic-sign-board-predictions
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e .[dev]
-signsense validate --data C:\path\to\data.yaml
-signsense train --data C:\path\to\data.yaml --epochs 60
-signsense predict --weights models\best.pt --source sample.jpg
+python -m pip install -e .
+
 streamlit run app.py
 ```
 
-The supplied archive contains a Roboflow-style YOLO dataset in `2.Real time signs/Data more in real time/`. Extract it locally and edit its `data.yaml` paths to `train/images`, `valid/images`, and `test/images` before using it. This dataset has 15 traffic-light and sign classes, which differ from the classes described elsewhere in the source archive. Keep the extracted dataset outside Git.
+Open the local URL printed in the terminal. On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
 
-## Deploy to Render
+The included `models/best.pt` is used by the dashboard. The first model load may take a few seconds, particularly on a CPU.
 
-This repository includes a Dockerfile and Render Blueprint. In the Render dashboard, create a Blueprint from this repository and deploy the `signsense` web service. Alternatively, create a Docker web service from the repository; Render builds the Dockerfile and supplies the `PORT` environment variable. The included model is loaded by default. A free instance may be slow or run out of memory when loading PyTorch; the deployment has not yet been benchmarked on Render. Free services also spin down when idle. Uploaded images are processed on the server and temporary files are removed after inference.
+## Command-line usage
 
-## Project layout
+The commands below assume the virtual environment is active and the package is installed. Use the following examples with your own image and dataset paths.
 
-```text
-app.py                         # Streamlit dashboard
-src/signsense/
-  alerts.py                    # Detection-to-cue rules
-  dataset.py                   # Dataset audit
-  inference.py                 # Image/video inference and reports
-  training.py                  # Reproducible YOLO training wrapper
-  cli.py                       # Command-line interface
-tests/                         # Fast, dependency-light tests
+### Predict an image
+
+```powershell
+signsense predict --weights models\best.pt --source "C:\path\to\road-image.jpg" --confidence 0.4
 ```
 
-## Commands
+By default, the command writes an annotated JPEG and a JSON report under `outputs/`. Use `--output-dir` to choose another destination. Lowering `--confidence` may reveal more detections but can also increase false positives.
 
-| Command | Purpose |
-| --- | --- |
-| `signsense validate --data PATH` | Check paths, image/label pairs, class ids, and label format. |
-| `signsense train --data PATH` | Train a YOLO model and save experiment artifacts under `runs/`. |
-| `signsense predict --weights PATH --source IMAGE` | Annotate an image and create a report. |
+### Validate a dataset
 
-Only still images are currently supported for inference.
+```powershell
+signsense validate --data "C:\path\to\dataset\data.yaml"
+```
 
-## Dataset contract
+The audit checks image/label pairs, annotation rows, class IDs, and normalized coordinates. It exits with a non-zero status if it finds reported problems. The tool expects a conventional YOLO dataset with image and label directories.
 
-Use the conventional YOLO folder layout:
+### Train a model
+
+```powershell
+signsense train --data "C:\path\to\dataset\data.yaml" --epochs 60 --image-size 640 --seed 42
+```
+
+The default starting model is `yolo11n.pt`; Ultralytics may download its pretrained weights on first use. Training can take a long time on a CPU. The command prints the actual run directory; use its `weights/best.pt` for inference. Runs and datasets are excluded from Git, while the included demonstration checkpoint is tracked.
+
+## Dataset
+
+The included trial model was trained using the **Self Driving Cars, version 6** dataset included in the supplied project archive. The source describes the dataset as [CC BY 4.0](https://universe.roboflow.com/selfdriving-car-qtywx/self-driving-cars-lfjou/dataset/6). Retain its attribution and review the rights of individual source images before redistributing them.
+
+The supplied YOLO export has **4,969 images**: 3,530 training, 801 validation and 638 test images. It is separate from the other image collections in the original archive. To use it locally, extract `2.Real time signs/Data more in real time/` and correct the paths in its `data.yaml` to point to the extracted `train/images`, `valid/images` and `test/images` directories.
+
+An example dataset layout is:
 
 ```text
 dataset/
-  data.yaml
-  train/images/  train/labels/
-  valid/images/  valid/labels/
-  test/images/   test/labels/   # optional
+├── data.yaml
+├── train/
+│   ├── images/
+│   └── labels/
+├── valid/
+│   ├── images/
+│   └── labels/
+└── test/
+    ├── images/
+    └── labels/
 ```
 
-`data.yaml` must provide `train`, `val` (or `valid`), and `names`. Paths may be relative to the YAML file.
+Each YOLO label row contains `class_id x_center y_center width height`, with coordinates normalized to the image dimensions. The class names and ordering in `data.yaml` must match the label IDs. Keep the test data separate from model selection and report the dataset version when publishing results.
 
-## Reproducibility
+### Train with Google Colab
 
-Training uses a seed of 42 and writes metrics and weights to a run under runs/. Record the exact dataset revision and hardware in your project report. Evaluate new models on held-out data before drawing conclusions about accuracy.
+The [Colab training notebook](https://colab.research.google.com/github/ArrowAk07/Traffic-sign-board-predictions/blob/main/colab-training.ipynb) walks through uploading the original archive, running a five-epoch trial, evaluating the test split and downloading the results. A GPU may be available depending on Colab capacity. The original archive is approximately 333 MB, so uploading it can take time.
 
-## Credits and data
+## Deployment
 
-This application is newly structured around local Ultralytics inference. The supplied YOLO dataset identifies itself as [Self Driving Cars version 6](https://universe.roboflow.com/selfdriving-car-qtywx/self-driving-cars-lfjou/dataset/6), CC BY 4.0; retain its attribution files and comply with its licence. The archive and other generated weights are ignored by Git. Ultralytics is separately licensed; check its terms before distribution.
+The repository includes a `Dockerfile` and `render.yaml` for Render. The container installs CPU PyTorch, the project package, and the included weights. Render supplies the listening port via `PORT`.
 
-## License
+To deploy your own copy, connect the GitHub repository in Render and create a **Blueprint** from the repository’s `main` branch. Render will build the Docker image and provide a public URL. Free services have resource and idle-time limits; inference speed and availability can vary.
 
-MIT. See [LICENSE](LICENSE).
+## Project structure
+
+```text
+├── app.py                         # Streamlit interface
+├── models/best.pt                 # Included trial model
+├── src/signsense/
+│   ├── alerts.py                  # Simple detection-to-cue rules
+│   ├── cli.py                     # Command-line commands
+│   ├── dataset.py                 # YOLO dataset audit
+│   ├── inference.py               # Image predictions and reports
+│   └── training.py                # YOLO training wrapper
+├── tests/                         # Automated tests
+├── colab-training.ipynb           # Cloud training walkthrough
+├── Dockerfile                     # Container for deployment
+├── render.yaml                    # Render Blueprint
+└── pyproject.toml                 # Project configuration
+```
+
+## Development and tests
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m ruff check .
+python -m pytest -q
+```
+
+GitHub Actions runs linting and tests on pushes and pull requests. Datasets, generated outputs, virtual environments and most model weights are excluded by `.gitignore`.
+
+## Limitations and future improvements
+
+- **Broader Indian sign coverage:** collect and audit properly licensed Indian road-scene data for direction, warning and missing speed-limit classes.
+- **More reliable evaluation:** test on independent roads and locations, report precision and recall by class, and inspect false positives and missed signs.
+- **Better small-sign performance:** investigate higher-resolution training or carefully evaluated tiling for distant signs.
+- **Responsible uncertainty:** improve threshold selection and communicate when a sign may be outside the trained classes.
+- **More input options:** add video and webcam support after the image workflow has been thoroughly evaluated.
+- **Deployment efficiency:** measure inference latency and memory usage on Render and optimize the model if needed.
+
+These are proposed improvements, not current features. A larger or more diverse dataset alone cannot guarantee reliable detection.
+
+## Credits and licensing
+
+- Dataset: [Self Driving Cars v6 on Roboflow Universe](https://universe.roboflow.com/selfdriving-car-qtywx/self-driving-cars-lfjou/dataset/6), listed as CC BY 4.0 by its provider.
+- Detection framework and pretrained model: [Ultralytics](https://www.ultralytics.com/). Ultralytics software and weights have their own license terms; review them separately before use or distribution.
+- Interface: [Streamlit](https://streamlit.io/).
+
+Project code is available under the [MIT License](LICENSE). This code license does not replace the terms that apply to datasets, pretrained weights or third-party dependencies.
