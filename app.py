@@ -18,16 +18,14 @@ st.set_page_config(page_title="SignSense | Traffic sign detection", page_icon="ð
 st.markdown(
     """
     <style>
-    .stApp { background: #f6f8fc; color: #1b2942; }
     .block-container { max-width: 1120px; padding-top: 2rem; padding-bottom: 3rem; }
-    [data-testid="stSidebar"] { background: #fff; border-right: 1px solid #e4eaf4; }
-    .brand { color: #2463dc; font-size: .82rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-    .hero-title { color: #10213d; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; font-weight: 800; letter-spacing: -.045em; margin: .55rem 0 .8rem; }
-    .hero-copy { color: #50627e; font-size: 1.08rem; line-height: 1.6; max-width: 670px; margin: 0; }
+    .brand { color: inherit; font-size: .82rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .hero-title { color: inherit; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; font-weight: 800; letter-spacing: -.045em; margin: .55rem 0 .8rem; }
+    .hero-copy { color: inherit; opacity: .85; font-size: 1.08rem; line-height: 1.6; max-width: 670px; margin: 0; }
     .hero-tag { display: inline-block; color: #2463dc; background: #eaf1ff; border: 1px solid #d8e5ff; border-radius: 100px; padding: .3rem .8rem; font-size: .75rem; font-weight: 700; }
-    .section-kicker { color: #3468c6; font-size: .73rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-top: 1.8rem; }
-    .section-title { color: #152641; font-size: 1.55rem; font-weight: 750; letter-spacing: -.02em; margin: .25rem 0 .3rem; }
-    .section-copy { color: #61718a; font-size: .93rem; margin: 0 0 1rem; }
+    .section-kicker { color: inherit; opacity: .8; font-size: .73rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-top: 1.8rem; }
+    .section-title { color: inherit; font-size: 1.55rem; font-weight: 750; letter-spacing: -.02em; margin: .25rem 0 .3rem; }
+    .section-copy { color: inherit; opacity: .85; font-size: .93rem; margin: 0 0 1rem; }
     .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
     .example { background: white; border: 1px solid #e3e9f3; border-radius: 18px; padding: 1.15rem; min-height: 190px; }
     .example-icon { height: 76px; display: flex; align-items: center; }
@@ -39,7 +37,7 @@ st.markdown(
     .signal span:last-child { background: #4acb91; }
     .example strong { display: block; color: #1b2b46; font-size: .98rem; margin: .55rem 0 .25rem; }
     .example p { color: #667892; font-size: .84rem; line-height: 1.45; margin: 0; }
-    .examples-note { color: #78869a; font-size: .76rem; margin-top: .65rem; }
+    .examples-note { color: inherit; opacity: .8; font-size: .76rem; margin-top: .65rem; }
     .tip { background: #eef4ff; border: 1px solid #dce8ff; padding: 1rem 1.15rem; border-radius: 14px; color: #365174; line-height: 1.55; }
     div.stButton > button { border-radius: 10px; font-weight: 700; }
     @media (max-width: 680px) { .examples { grid-template-columns: 1fr; } .example { min-height: 0; } }
