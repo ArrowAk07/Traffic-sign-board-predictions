@@ -51,7 +51,10 @@ def predict_image(weights: str, image_path: str, confidence: float = 0.4) -> tup
         )
         for box in result.boxes
     ]
-    cues = build_driver_cues(Detection(item.label, item.confidence) for item in predictions)
+    cues = build_driver_cues(
+        (Detection(item.label, item.confidence) for item in predictions),
+        minimum_confidence=confidence,
+    )
     return result.plot(), PredictionReport(source=str(image_path), predictions=predictions, cues=cues)
 
 

@@ -15,6 +15,8 @@ The repository includes a five-epoch trial model at models/best.pt. It detects t
 - Translate detections into conservative driver-facing cues (for example, `SLOW DOWN` for a speed limit sign).
 - Use the Streamlit dashboard to review an image without writing code.
 
+The dashboard includes illustrated examples of supported inputs: circular speed-limit signs (10–120 in steps of 10), STOP signs, and red or green traffic lights. Images should be clear and the sign should be visible. Direction arrows, warning signs and speed values outside the trained classes are not supported and may still be misclassified. Illustrations are guidance, not tested photos; predictions are not guaranteed. Images uploaded to the hosted app are processed on the server.
+
 ## Quick start
 
 ### Train in Google Colab
