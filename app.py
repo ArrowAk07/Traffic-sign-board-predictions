@@ -68,18 +68,18 @@ with st.sidebar:
 st.markdown(
     """
     <div class="section-kicker">01 / Before you start</div>
-    <div class="section-title">What can it recognize?</div>
-    <p class="section-copy">Try a clear, front-facing image containing one of these supported sign types.</p>
+    <div class="section-title">Good images to start with</div>
+    <p class="section-copy">These examples show some of the categories included in the model's training.</p>
     <div class="examples">
       <div class="example"><div class="example-icon"><div class="speed-sign">30</div></div><strong>Speed limits</strong><p>Circular signs with 10–120 in steps of 10, such as 30 or 50 km/h.</p></div>
       <div class="example"><div class="example-icon"><div class="stop-sign">STOP</div></div><strong>STOP signs</strong><p>Red, octagonal STOP signs visible in the scene.</p></div>
       <div class="example"><div class="example-icon"><div class="signal"><span></span><span></span><span></span></div></div><strong>Traffic lights</strong><p>Traffic lights showing a red or green signal.</p></div>
     </div>
-    <p class="examples-note">Illustrations show supported categories, not example photos or guaranteed results.</p>
+    <p class="examples-note">Illustrations are guidance, not example photos or guaranteed results.</p>
     """,
     unsafe_allow_html=True,
 )
-st.info("Not supported: direction arrows, most warning signs, or speed values outside the listed classes (for example, 35 mph). The model may still assign an incorrect label to them.")
+st.info("You can try any road image. The model was trained on the categories shown here; other signs may be missed or labeled as a different category.")
 
 st.markdown(
     """

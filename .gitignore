@@ -25,6 +25,7 @@ reports/
 # Large local datasets and media
 data/
 datasets/
+/india-signs-colab.zip
 *.mp4
 *.avi
 *.mov
